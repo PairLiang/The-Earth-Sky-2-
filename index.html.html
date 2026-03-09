@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🌍 Earth &amp; Sky – Learn with Fun!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Comic Sans MS',cursive;background:#0a0a2e;color:#fff;overflow-x:hidden}
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#0a0a2e 0%,#1a1a6e 60%,#2d1b69 100%);position:relative;overflow:hidden}
+.star-bg span{position:absolute;border-radius:50%;background:#fff;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{0%{opacity:.2}100%{opacity:1}}
+h1.title{font-size:3.2em;text-align:center;background:linear-gradient(90deg,#FFD700,#FF6B6B,#4ECDC4,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:rainbow 3s linear infinite;background-size:200%}
+@keyframes rainbow{0%{background-position:0%}100%{background-position:200%}}
+.subtitle{font-size:1.3em;color:#b0c4ff;margin:10px 0 30px;text-align:center}
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:700px;width:90%;padding:10px}
+.topic-btn{background:rgba(255,255,255,0.1);border:3px solid rgba(255,255,255,0.3);border-radius:20px;padding:18px 10px;cursor:pointer;transition:all .3s;text-align:center;font-family:inherit;color:#fff;font-size:1em}
+.topic-btn:hover{transform:scale(1.08);background:rgba(255,255,255,0.2);border-color:#FFD700}
+.topic-btn .icon{font-size:2.5em;display:block;margin-bottom:6px}
+.topic-btn .label{font-size:.95em;font-weight:bold}
+#screen{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:20px 10px 80px;position:relative}
+.back-btn{position:fixed;top:15px;left:15px;z-index:999;background:#FFD700;border:none;border-radius:50px;padding:10px 20px;font-family:inherit;font-size:1em;cursor:pointer;font-weight:bold;color:#000;box-shadow:0 4px 15px rgba(255,215,0,.5)}
+.back-btn:hover{transform:scale(1.05)}
+.speak-btn{background:linear-gradient(135deg,#FF6B6B,#ee5a24);border:none;border-radius:50px;padding:12px 28px;font-family:inherit;font-size:1.1em;color:#fff;cursor:pointer;margin:15px 0;box-shadow:0 4px 15px rgba(255,107,107,.5);font-weight:bold}
+.speak-btn:hover{transform:scale(1.05)}
+.section-title{font-size:2.2em;text-align:center;margin:60px 0 5px;color:#FFD700;text-shadow:0 0 20px rgba(255,215,0,.5)}
+.section-desc{max-width:650px;text-align:center;font-size:1.15em;line-height:1.7;color:#d0e8ff;margin:10px auto 20px}
+canvas{border-radius:20px;max-width:100%}
+.sun-scene{width:320px;height:320px;position:relative;margin:10px auto}
+.sun-body{width:160px;height:160px;background:radial-gradient(circle,#fff7a1,#FFD700,#FF8C00);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 60px 30px rgba(255,200,0,.6);animation:pulse 2s ease-in-out infinite alternate}
+@keyframes pulse{0%{box-shadow:0 0 40px 20px rgba(255,200,0,.4)}100%{box-shadow:0 0 80px 50px rgba(255,200,0,.8)}}
+.ray{position:absolute;top:50%;left:50%;width:80px;height:8px;background:linear-gradient(90deg,rgba(255,200,0,.9),transparent);border-radius:4px;transform-origin:0 50%;margin-top:-4px}
+.moon-scene{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:10px 0}
+.phase-card{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;text-align:center;width:110px}
+.phase-card canvas{border-radius:50%}
+.phase-name{font-size:.8em;color:#b0c4ff;margin-top:6px}
+.solar-system{width:100%;max-width:750px;overflow-x:auto;margin:10px auto}
+.planet-row{display:flex;align-items:center;gap:14px;padding:12px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .2s;border-radius:12px}
+.planet-row:hover{background:rgba(255,255,255,.08)}
+.planet-circle{border-radius:50%;flex-shrink:0;box-shadow:0 0 15px 5px rgba(255,255,255,.2)}
+.planet-info h3{font-size:1.1em;color:#FFD700}
+.planet-info p{font-size:.88em;color:#b0c4ff;margin-top:3px}
+.seasons-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:600px;margin:10px auto}
+.season-card{border-radius:20px;padding:20px;text-align:center}
+.season-card h3{font-size:1.3em;margin-bottom:6px}
+.season-card p{font-size:.9em;opacity:.9}
+.constellation-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:10px 0}
+.const-card{background:rgba(255,255,255,.07);border-radius:16px;padding:12px;text-align:center;width:150px;cursor:pointer}
+.fun-fact{background:linear-gradient(135deg,rgba(78,205,196,.2),rgba(255,107,107,.2));border:2px solid rgba(78,205,196,.4);border-radius:16px;padding:16px 20px;max-width:600px;margin:15px auto;font-size:1em;color:#e0f7ff}
+.fun-fact span{color:#FFD700;font-weight:bold}
+.air-bar-wrap{max-width:580px;margin:14px auto}
+.air-bar-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.air-label{width:130px;text-align:right;font-size:.95em;color:#d0e8ff}
+.air-bar-bg{flex:1;background:rgba(255,255,255,.1);border-radius:20px;height:26px;overflow:hidden}
+.air-bar-fill{height:100%;border-radius:20px;display:flex;align-items:center;padding-left:10px;font-size:.85em;font-weight:bold;color:#fff;white-space:nowrap;transition:width 1.2s ease}
+.air-pct{width:48px;font-size:.95em;color:#FFD700;font-weight:bold}
+.info-card{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;text-align:center;cursor:pointer;transition:transform .2s}
+.info-card:hover{transform:scale(1.04)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="home">
+  <div class="star-bg" id="starBg"></div>
+  <h1 class="title">🌍 Earth &amp; Sky 🌟</h1>
+  <p class="subtitle">Tap a topic to start learning! 🚀</p>
+  <div class="topic-grid">
+    <button class="topic-btn" onclick="show('sun')"><span class="icon">☀️</span><span class="label">The Sun</span></button>
+    <button class="topic-btn" onclick="show('moon')"><span class="icon">🌙</span><span class="label">The Moon</span></button>
+    <button class="topic-btn" onclick="show('planets')"><span class="icon">🪐</span><span class="label">8 Planets</span></button>
+    <button class="topic-btn" onclick="show('stars')"><span class="icon">⭐</span><span class="label">Stars</span></button>
+    <button class="topic-btn" onclick="show('seasons')"><span class="icon">🍂</span><span class="label">4 Seasons</span></button>
+    <button class="topic-btn" onclick="show('earth')"><span class="icon">🌎</span><span class="label">Earth &amp; Poles</span></button>
+    <button class="topic-btn" onclick="show('sky')"><span class="icon">🌤️</span><span class="label">Day &amp; Night</span></button>
+    <button class="topic-btn" onclick="show('comets')"><span class="icon">☄️</span><span class="label">Comets &amp; More</span></button>
+    <button class="topic-btn" onclick="show('volcano')"><span class="icon">🌋</span><span class="label">Volcanoes</span></button>
+    <button class="topic-btn" onclick="show('quiz')" style="grid-column:span 3"><span class="icon">🎯</span><span class="label">Fun Quiz!</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREEN ═══════════════ -->
+<div id="screen">
+  <button class="back-btn" onclick="goHome()">🏠 Home</button>
+  <div id="content"></div>
+</div>
+
+<script>
+/* ── Stars background ── */
+const sb=document.getElementById('starBg');
+for(let i=0;i<80;i++){
+  const s=document.createElement('span'),sz=Math.random()*3+1;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${1+Math.random()*3}s;animation-delay:${Math.random()*2}s`;
+  sb.appendChild(s);
+}
+
+/* ── Speech ── */
+let currentUtt=null;
+function speak(txt,onDone){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  currentUtt=null;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.rate=0.88;u.pitch=1.2;u.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const pick=voices.find(v=>v.lang.startsWith('en')&&v.name.toLowerCase().includes('female'))
+            ||voices.find(v=>v.lang.startsWith('en'))||voices[0];
+  if(pick)u.voice=pick;
+  if(onDone)u.onend=onDone;
+  currentUtt=u;
+  window.speechSynthesis.speak(u);
+}
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+  window.speechSynthesis.getVoices();
+}
+function stopSpeech(){if(window.speechSynthesis)window.speechSynthesis.cancel();currentUtt=null;}
+
+/* ── Navigation ── */
+function goHome(){
+  stopSpeech();
+  document.getElementById('home').style.display='flex';
+  document.getElementById('screen').style.display='none';
+}
+function show(topic){
+  document.getElementById('home').style.display='none';
+  const sc=document.getElementById('screen');
+  sc.style.display='flex';
+  const bg={
+    sun:'linear-gradient(180deg,#1a0a00,#3d1c00,#6b3500)',
+    moon:'linear-gradient(180deg,#050515,#0d0d3d,#1a1a5e)',
+    planets:'linear-gradient(180deg,#050520,#0a0a3e,#0f0f5c)',
+    stars:'linear-gradient(180deg,#020212,#0a0a2e,#10103a)',
+    seasons:'linear-gradient(180deg,#0a2a0a,#1a4a1a,#0a1a3a)',
+    earth:'linear-gradient(180deg,#001a3a,#003366,#005599)',
+    sky:'linear-gradient(180deg,#001133,#003366,#0055aa)',
+    comets:'linear-gradient(180deg,#050515,#0a0a2e,#15154a)',
+    volcano:'linear-gradient(180deg,#1a0000,#3d0a00,#6b1a00)',
+    quiz:'linear-gradient(180deg,#1a0a2e,#2d1b69,#1a0a2e)'
+  };
+  sc.style.background=bg[topic]||'#0a0a2e';
+  const map={sun:sunContent,moon:moonContent,planets:planetsContent,stars:starsContent,
+             seasons:seasonsContent,earth:earthContent,sky:skyContent,comets:cometsContent,
+             volcano:volcanoContent,quiz:quizContent};
+  document.getElementById('content').innerHTML='';
+  (map[topic]||sunContent)(document.getElementById('content'));
+}
+
+/* ══════════════════════════════════════════
+   ☀️  SUN
+══════════════════════════════════════════ */
+function sunContent(c){
+  c.innerHTML=`<h2 class="section-title">☀️ The Sun</h2>
+  <button class="speak-btn" onclick="speak('The Sun is our very own star! It is a giant ball of super hot gas that gives us light and warmth every single day. Without the Sun, there would be no life on Earth! The Sun is so huge that one million Earths could fit inside it. It sits at the very center of our Solar System, and everything — including Earth — travels around it in a big circle called an orbit. The Sun is about 150 million kilometers away from Earth. That is so far away that its light takes 8 minutes to reach us, even though light travels super fast!')">🔊 Listen!</button>
+  <div class="sun-scene" id="sunScene"></div>
+  <p class="section-desc">The Sun is our very own <b style="color:#FFD700">star</b>! A giant ball of super-hot gas sitting at the <b style="color:#FF6B6B">center</b> of our Solar System. Everything — including Earth — travels around it! 🌍</p>
+  <div class="fun-fact">⭐ <span>Fun Fact:</span> One million Earths could fit inside the Sun! And its light takes 8 minutes to reach us! 🚀</div>`;
+  const scene=document.getElementById('sunScene');
+  const sun=document.createElement('div');sun.className='sun-body';scene.appendChild(sun);
+  for(let i=0;i<12;i++){const r=document.createElement('div');r.className='ray';r.style.transform=`rotate(${i*30}deg)`;scene.appendChild(r);}
+  const face=document.createElement('div');face.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:4em;z-index:2';face.textContent='😄';scene.appendChild(face);
+}
+
+/* ══════════════════════════════════════════
+   🌙  MOON
+══════════════════════════════════════════ */
+function speakMoon(){
+  speak('The Moon is Earth\'s very best friend in space! It travels all the way around our Earth every 29 days — that is almost one whole month! The Moon does not make its own light. It shines because sunlight bounces off of it, just like a giant mirror in the sky. As the Moon moves around Earth, we see different parts of it lit up. We call these the phases of the Moon. There are 8 main phases: New Moon, Waxing Crescent, First Quarter, Waxing Gibbous, Full Moon, Waning Gibbous, Last Quarter, and Waning Crescent. The Full Moon is when we can see the whole bright circle!');
+}
+function moonContent(c){
+  c.innerHTML=`<h2 class="section-title">🌙 The Moon</h2>
+  <button class="speak-btn" onclick="speakMoon()">🔊 Listen!</button>
+  <p class="section-desc">The Moon is Earth's buddy in space! 🌍🤝🌙 It goes all the way around Earth every <b style="color:#FFD700">29 days</b>. Watch how it changes shape — these are called <b style="color:#4ECDC4">Moon Phases!</b></p>
+  <div class="moon-scene" id="moonScene"></div>
+  <div class="fun-fact">🌕 <span>Fun Fact:</span> The Moon doesn't make its own light — it reflects sunlight like a giant mirror! 🪞</div>`;
+  const phases=[{n:'🌑 New Moon',ill:0},{n:'🌒 Crescent',ill:.25,right:true},{n:'🌓 1st Quarter',ill:.5,right:true},{n:'🌔 Gibbous',ill:.75,right:true},{n:'🌕 Full Moon',ill:1},{n:'🌖 Gibbous',ill:.75,right:false},{n:'🌗 Last Quarter',ill:.5,right:false},{n:'🌘 Crescent',ill:.25,right:false}];
+  const ms=document.getElementById('moonScene');
+  phases.forEach(ph=>{
+    const card=document.createElement('div');card.className='phase-card';
+    const cv=document.createElement('canvas');cv.width=70;cv.height=70;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#1a1a3e';ctx.beginPath();ctx.arc(35,35,33,0,Math.PI*2);ctx.fill();
+    if(ph.ill>0){
+      if(ph.ill===1){ctx.fillStyle='#fffde7';ctx.beginPath();ctx.arc(35,35,33,0,Math.PI*2);ctx.fill();}
+      else{ctx.save();ctx.beginPath();ctx.arc(35,35,33,0,Math.PI*2);ctx.clip();ctx.fillStyle='#fffde7';const xOff=ph.right?33*(1-ph.ill*2+1):33*(ph.ill*2-1);ctx.beginPath();ctx.ellipse(35+xOff,35,33*Math.abs(ph.ill-.5)*2+1,33,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+    }
+    card.appendChild(cv);
+    const nm=document.createElement('div');nm.className='phase-name';nm.textContent=ph.n;card.appendChild(nm);ms.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════
+   🪐  PLANETS
+══════════════════════════════════════════ */
+const planetData=[
+  {n:'Mercury',color:'#9e9e9e',size:18,fact:'Smallest planet. No moons. Very hot days, very cold nights!',distance:'1st from Sun'},
+  {n:'Venus',color:'#e8cda0',size:26,fact:'Hottest planet! Covered in thick clouds. Spins backwards!',distance:'2nd from Sun'},
+  {n:'Earth',color:'#4fc3f7',size:28,fact:'Our home! Only planet with life. Has one Moon!',distance:'3rd from Sun'},
+  {n:'Mars',color:'#ef5350',size:22,fact:'The Red Planet! Has the tallest volcano in the Solar System!',distance:'4th from Sun'},
+  {n:'Jupiter',color:'#f4a460',size:56,fact:'BIGGEST planet! Has a giant storm called the Great Red Spot!',distance:'5th from Sun'},
+  {n:'Saturn',color:'#f0e68c',size:50,fact:'Has beautiful rings made of ice and rock! Floats on water!',distance:'6th from Sun'},
+  {n:'Uranus',color:'#80deea',size:38,fact:'Spins on its side like a rolling ball! Very cold and windy!',distance:'7th from Sun'},
+  {n:'Neptune',color:'#3f51b5',size:36,fact:'Farthest planet! Has the fastest winds in the Solar System!',distance:'8th from Sun'}
+];
+function planetsContent(c){
+  c.innerHTML=`<h2 class="section-title">🪐 The 8 Planets</h2>
+  <button class="speak-btn" onclick="speak('Our Solar System has 8 amazing planets, all traveling around the Sun! The closest to the Sun is tiny Mercury. Then comes Venus, which is the hottest! Next is our beautiful Earth, the only planet with life. Then comes red Mars. After that is giant Jupiter, the biggest of all. Saturn has gorgeous rings around it. Uranus spins on its side. And the farthest away is icy blue Neptune. A fun way to remember them is: My Very Energetic Mother Just Served Us Nachos!')">🔊 Listen!</button>
+  <p class="section-desc">8 planets travel around the Sun! Tap each one to hear a fun fact! 🌟<br><b style="color:#FFD700">M</b>y <b style="color:#FFD700">V</b>ery <b style="color:#FFD700">E</b>nergetic <b style="color:#FFD700">M</b>other <b style="color:#FFD700">J</b>ust <b style="color:#FFD700">S</b>erved <b style="color:#FFD700">U</b>s <b style="color:#FFD700">N</b>achos! 🌮</p>
+  <canvas id="solarCanvas" width="700" height="180"></canvas>
+  <div class="solar-system" id="planetList"></div>`;
+  const cv=document.getElementById('solarCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#050520';ctx.fillRect(0,0,700,180);
+  const sg=ctx.createRadialGradient(40,90,5,40,90,38);sg.addColorStop(0,'#fff7a1');sg.addColorStop(.5,'#FFD700');sg.addColorStop(1,'#FF8C00');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(40,90,38,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,200,0,0.25)';ctx.beginPath();ctx.arc(40,90,52,0,Math.PI*2);ctx.fill();
+  const xPos=[100,155,210,265,340,430,520,610],sizes=[7,11,12,9,22,19,15,14];
+  const cols=['#9e9e9e','#e8cda0','#4fc3f7','#ef5350','#f4a460','#f0e68c','#80deea','#3f51b5'];
+  const names=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+  xPos.forEach((x,i)=>{
+    ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,50);ctx.lineTo(x,130);ctx.stroke();
+    const g=ctx.createRadialGradient(x,90,0,x,90,sizes[i]);g.addColorStop(0,'#fff');g.addColorStop(.4,cols[i]);g.addColorStop(1,cols[i]+'88');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,90,sizes[i],0,Math.PI*2);ctx.fill();
+    if(i===5){ctx.strokeStyle='rgba(240,230,140,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,90,sizes[i]+12,5,0,0,Math.PI*2);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='9px Comic Sans MS';ctx.textAlign='center';ctx.fillText(names[i],x,145);
+  });
+  const pl=document.getElementById('planetList');
+  planetData.forEach((p,i)=>{
+    const row=document.createElement('div');row.className='planet-row';
+    const cv2=document.createElement('canvas');cv2.width=p.size*2;cv2.height=p.size*2;
+    const ctx2=cv2.getContext('2d'),g2=ctx2.createRadialGradient(p.size*.6,p.size*.4,0,p.size,p.size,p.size);
+    g2.addColorStop(0,'#fff');g2.addColorStop(.3,p.color);g2.addColorStop(1,p.color+'55');
+    ctx2.fillStyle=g2;ctx2.beginPath();ctx2.arc(p.size,p.size,p.size-1,0,Math.PI*2);ctx2.fill();
+    if(i===5){ctx2.strokeStyle='rgba(240,230,140,.8)';ctx2.lineWidth=3;ctx2.beginPath();ctx2.ellipse(p.size,p.size,p.size+8,4,0,0,Math.PI*2);ctx2.stroke();}
+    cv2.className='planet-circle';
+    const info=document.createElement('div');info.className='planet-info';
+    info.innerHTML=`<h3>${i+1}. ${p.n} — <span style="color:#aaa;font-size:.85em">${p.distance}</span></h3><p>${p.fact}</p>`;
+    row.appendChild(cv2);row.appendChild(info);
+    row.onclick=()=>speak(p.n+'! '+p.fact);
+    pl.appendChild(row);
+  });
+}
+
+/* ══════════════════════════════════════════
+   ⭐  STARS
+══════════════════════════════════════════ */
+function starsContent(c){
+  c.innerHTML=`<h2 class="section-title">⭐ Stars &amp; Constellations</h2>
+  <button class="speak-btn" onclick="speak('Stars are giant balls of burning gas, just like our Sun! There are billions and billions of stars in the sky, but they look tiny because they are so far away. On a clear night, you can see about 2000 stars with just your eyes! Long ago, people connected the stars with imaginary lines to make pictures in the sky. We call these constellations! Some famous ones are Orion the Hunter, the Big Dipper which looks like a giant spoon, Leo the Lion, and Scorpius the Scorpion. One very special star called Polaris — or the North Star — always points North and helps people find their way!')">🔊 Listen!</button>
+  <p class="section-desc">Stars are giant <b style="color:#FFD700">balls of burning gas</b>! Long ago, people connected stars with lines to make pictures called <b style="color:#4ECDC4">constellations!</b> 🌌</p>
+  <canvas id="starCanvas" width="650" height="260" style="margin:10px auto;display:block"></canvas>
+  <div class="constellation-wrap" id="constWrap"></div>
+  <div class="fun-fact">✨ <span>Fun Fact:</span> You can see about 2,000 stars on a clear night — but there are billions more we cannot see! 🌌</div>`;
+  const cv=document.getElementById('starCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#020212';ctx.fillRect(0,0,650,260);
+  for(let i=0;i<120;i++){const x=Math.random()*650,y=Math.random()*260,r=Math.random()*1.5+.3;ctx.fillStyle=`rgba(255,255,255,${Math.random()*.7+.3})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  const dipper=[[80,40],[120,38],[160,42],[200,48],[235,80],[225,120],[260,155]];
+  ctx.strokeStyle='rgba(255,215,0,.6)';ctx.lineWidth=1.5;
+  for(let i=0;i<dipper.length-1;i++){ctx.beginPath();ctx.moveTo(...dipper[i]);ctx.lineTo(...dipper[i+1]);ctx.stroke();}
+  dipper.forEach(([x,y])=>{ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='rgba(255,215,0,.8)';ctx.font='13px Comic Sans MS';ctx.fillText('Big Dipper 🥄',70,185);
+  const orion=[[370,30],[410,30],[440,55],[390,90],[340,55],[370,30]];
+  ctx.strokeStyle='rgba(78,205,196,.6)';ctx.lineWidth=1.5;
+  for(let i=0;i<orion.length-1;i++){ctx.beginPath();ctx.moveTo(...orion[i]);ctx.lineTo(...orion[i+1]);ctx.stroke();}
+  [[370,90],[400,95],[430,90]].forEach(([x,y])=>{ctx.fillStyle='#4ECDC4';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});
+  orion.forEach(([x,y])=>{ctx.fillStyle='#4ECDC4';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='rgba(78,205,196,.8)';ctx.font='13px Comic Sans MS';ctx.fillText('Orion 🏹',360,185);
+  ctx.fillStyle='#ff9';ctx.beginPath();ctx.arc(540,50,7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ff9';ctx.lineWidth=1;
+  for(let a=0;a<8;a++){const ar=a*Math.PI/4;ctx.beginPath();ctx.moveTo(540+Math.cos(ar)*8,50+Math.sin(ar)*8);ctx.lineTo(540+Math.cos(ar)*18,50+Math.sin(ar)*18);ctx.stroke();}
+  ctx.fillStyle='rgba(255,255,200,.9)';ctx.font='13px Comic Sans MS';ctx.fillText('⭐ North Star',505,85);
+  const consts=[{n:'Big Dipper',desc:'Looks like a giant spoon! Points to the North Star.',emoji:'🥄'},{n:'Orion',desc:'The Hunter! Has 3 stars in a row for his belt.',emoji:'🏹'},{n:'Leo',desc:'Shaped like a lion! Look for the backward question mark.',emoji:'🦁'},{n:'Scorpius',desc:'Looks like a scorpion with a curvy tail!',emoji:'🦂'},{n:'North Star',desc:'Always points North! Travelers use it to find their way.',emoji:'⭐'}];
+  const cw=document.getElementById('constWrap');
+  consts.forEach(co=>{const card=document.createElement('div');card.className='const-card';card.innerHTML=`<div style="font-size:2.2em">${co.emoji}</div><b style="color:#FFD700">${co.n}</b><p style="font-size:.8em;color:#b0c4ff;margin-top:4px">${co.desc}</p>`;card.onclick=()=>speak(co.n+'. '+co.desc);cw.appendChild(card);});
+}
+
+/* ══════════════════════════════════════════
+   🍂  SEASONS
+══════════════════════════════════════════ */
+function seasonsContent(c){
+  c.innerHTML=`<h2 class="section-title">🍂 The Four Seasons</h2>
+  <button class="speak-btn" onclick="speak('Did you know that Earth is tilted? That tilt is why we have four seasons! When your part of Earth is tilted toward the Sun, you get summer — it is warm, sunny, and the days are long! When it is tilted away, you get winter — it is cold, and the days are short. In between, we have spring and autumn, also called fall. In spring, flowers bloom and baby animals are born! In autumn, leaves turn beautiful colors of red, orange, and yellow and fall from the trees. The four seasons make our year exciting and beautiful!')">🔊 Listen!</button>
+  <canvas id="tiltCanvas" width="600" height="200" style="display:block;margin:10px auto"></canvas>
+  <div class="seasons-grid">
+    <div class="season-card" style="background:linear-gradient(135deg,#ff9a9e,#fad0c4)"><div style="font-size:3em">🌸</div><h3 style="color:#c0392b">Spring</h3><p style="color:#5d4037">Flowers bloom! Baby animals are born. Warm rain falls. Days get longer!</p></div>
+    <div class="season-card" style="background:linear-gradient(135deg,#f9ca24,#f0932b)"><div style="font-size:3em">☀️</div><h3 style="color:#8b4513">Summer</h3><p style="color:#5d4037">Hottest season! Long sunny days. Great for swimming and playing outside!</p></div>
+    <div class="season-card" style="background:linear-gradient(135deg,#e55039,#f39c12)"><div style="font-size:3em">🍂</div><h3 style="color:#784212">Autumn / Fall</h3><p style="color:#5d4037">Leaves turn red, orange, yellow! Days get shorter. Harvest time!</p></div>
+    <div class="season-card" style="background:linear-gradient(135deg,#a8edea,#b8d4f0)"><div style="font-size:3em">❄️</div><h3 style="color:#1a5276">Winter</h3><p style="color:#154360">Coldest season! Snow falls. Short days, long nights. Time for cozy fun!</p></div>
+  </div>
+  <div class="fun-fact">🌍 <span>Fun Fact:</span> Seasons happen because Earth is tilted at 23.5 degrees — like a spinning top that leans to one side! 🌀</div>`;
+  const cv=document.getElementById('tiltCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#050520';ctx.fillRect(0,0,600,200);
+  const sg=ctx.createRadialGradient(300,100,5,300,100,30);sg.addColorStop(0,'#fff7a1');sg.addColorStop(.5,'#FFD700');sg.addColorStop(1,'#FF8C00');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(300,100,30,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,200,0,.2)';ctx.beginPath();ctx.arc(300,100,55,0,Math.PI*2);ctx.fill();
+  ctx.font='14px Comic Sans MS';ctx.fillStyle='#FFD700';ctx.textAlign='center';ctx.fillText('☀️ Sun',300,148);
+  ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.ellipse(300,100,240,80,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  [{angle:0,label:'Summer ☀️'},{angle:Math.PI/2,label:'Autumn 🍂'},{angle:Math.PI,label:'Winter ❄️'},{angle:3*Math.PI/2,label:'Spring 🌸'}].forEach(pos=>{
+    const ex=300+Math.cos(pos.angle)*240,ey=100+Math.sin(pos.angle)*80;
+    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ex,ey-18);ctx.lineTo(ex+8,ey+18);ctx.stroke();
+    const eg=ctx.createRadialGradient(ex-3,ey-3,0,ex,ey,13);eg.addColorStop(0,'#64b5f6');eg.addColorStop(.5,'#1976d2');eg.addColorStop(1,'#0d47a1');
+    ctx.fillStyle=eg;ctx.beginPath();ctx.arc(ex,ey,13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#4caf50';ctx.beginPath();ctx.ellipse(ex-2,ey,5,8,.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.font='10px Comic Sans MS';ctx.textAlign='center';
+    ctx.fillText(pos.label,ex,ey+(pos.angle<Math.PI?-20:24));
+  });
+}
+
+/* ══════════════════════════════════════════
+   🌎  EARTH & POLES
+══════════════════════════════════════════ */
+function earthContent(c){
+  c.innerHTML=`<h2 class="section-title">🌍 Earth, Poles &amp; Equator</h2>
+  <button class="speak-btn" onclick="speak('Earth is our beautiful home planet! It looks like a big blue marble from space. Most of it is covered in water — that is why it looks blue! Earth has some very special parts. The North Pole is at the very top — it is freezing cold and covered in ice. Polar bears live near there. The South Pole is at the very bottom — it is covered in thick ice and snow. Penguins live there! Right in the middle of Earth is an imaginary line called the Equator. It divides Earth into two halves. Countries near the Equator are very hot and have rainforests! Now let us talk about the air we breathe. The air around Earth is called the atmosphere. Most of it — 78 percent — is a gas called nitrogen. About 21 percent is oxygen, and that is the part we breathe in to stay alive! The rest is tiny amounts of other gases like argon and carbon dioxide.')">🔊 Listen!</button>
+  <canvas id="earthCanvas" width="320" height="360" style="display:block;margin:10px auto"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:10px 0">
+    <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:14px;text-align:center;width:160px"><div style="font-size:2.5em">🐻‍❄️</div><b style="color:#a8edea">North Pole</b><p style="font-size:.85em;color:#b0c4ff;margin-top:4px">Very top of Earth! Freezing cold. Ice everywhere. Home of polar bears and the Aurora!</p></div>
+    <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:14px;text-align:center;width:160px"><div style="font-size:2.5em">〰️</div><b style="color:#FFD700">Equator</b><p style="font-size:.85em;color:#b0c4ff;margin-top:4px">Imaginary line in the middle! Very hot. Home of rainforests and tropical animals!</p></div>
+    <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:14px;text-align:center;width:160px"><div style="font-size:2.5em">🐧</div><b style="color:#80deea">South Pole</b><p style="font-size:.85em;color:#b0c4ff;margin-top:4px">Very bottom of Earth! Coldest place. Home of penguins and thick ice!</p></div>
+  </div>
+  <h3 style="color:#4ECDC4;text-align:center;margin:18px 0 6px;font-size:1.4em">💨 The Air We Breathe</h3>
+  <p class="section-desc" style="margin-top:0">The air around Earth is called the <b style="color:#FFD700">atmosphere</b>. Here is what it is made of:</p>
+  <div class="air-bar-wrap" id="airBars"></div>
+  <div class="fun-fact">💧 <span>Fun Fact:</span> About 71% of Earth is covered in water! That is why it looks blue from space. And every breath uses the oxygen in our amazing atmosphere!</div>`;
+  // Earth canvas
+  const cv=document.getElementById('earthCanvas'),ctx=cv.getContext('2d'),cx=160,cy=170,r=110;
+  ctx.fillStyle='#050520';ctx.fillRect(0,0,320,360);
+  ctx.fillStyle='rgba(100,181,246,0.15)';ctx.beginPath();ctx.arc(cx,cy,r+18,0,Math.PI*2);ctx.fill();
+  const eg=ctx.createRadialGradient(cx-20,cy-20,10,cx,cy,r);eg.addColorStop(0,'#64b5f6');eg.addColorStop(.4,'#1976d2');eg.addColorStop(1,'#0d47a1');
+  ctx.fillStyle=eg;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4caf50';
+  [[cx-30,cy-25,32,38,-.3],[cx-15,cy+40,18,30,.2],[cx+35,cy-10,22,50,.1],[cx+60,cy-30,28,25,-.2]].forEach(([x,y,w,h,a])=>{ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,Math.PI*2);ctx.fill();});
+  ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(220,240,255,.9)';ctx.beginPath();ctx.ellipse(cx,cy-r+15,38,22,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(220,240,255,.9)';ctx.beginPath();ctx.ellipse(cx,cy+r-15,38,22,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=3;ctx.setLineDash([8,5]);
+  ctx.beginPath();ctx.ellipse(cx,cy,r,12,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+15,cy-r-20);ctx.lineTo(cx-15,cy+r+20);ctx.stroke();
+  ctx.fillStyle='#a8edea';ctx.font='bold 13px Comic Sans MS';ctx.textAlign='center';ctx.fillText('❄️ North Pole',cx,cy-r-28);
+  ctx.fillStyle='#FFD700';ctx.fillText('— Equator —',cx+120,cy+5);
+  ctx.fillStyle='#80deea';ctx.fillText('❄️ South Pole',cx,cy+r+32);
+  ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='11px Comic Sans MS';ctx.fillText('↕ Tilted 23.5°!',cx+75,cy-50);
+  // Air bars
+  const gases=[
+    {label:'🌬️ Nitrogen',pct:78,color:'linear-gradient(90deg,#42a5f5,#1565c0)',desc:'78%'},
+    {label:'💨 Oxygen',pct:21,color:'linear-gradient(90deg,#66bb6a,#2e7d32)',desc:'21% — we breathe this!'},
+    {label:'🌫️ Argon',pct:1,color:'linear-gradient(90deg,#ab47bc,#6a1b9a)',desc:'~1%'},
+    {label:'🌿 CO₂ &amp; other',pct:.04,color:'linear-gradient(90deg,#ef5350,#b71c1c)',desc:'tiny — plants love CO₂!'},
+  ];
+  const ab=document.getElementById('airBars');
+  gases.forEach(g=>{
+    const row=document.createElement('div');row.className='air-bar-row';
+    row.innerHTML=`<div class="air-label">${g.label}</div><div class="air-bar-bg"><div class="air-bar-fill" style="width:0%;background:${g.color}">${g.desc}</div></div><div class="air-pct">${g.desc.split(' ')[0]}</div>`;
+    ab.appendChild(row);
+    setTimeout(()=>{row.querySelector('.air-bar-fill').style.width=Math.max(g.pct,2)+'%';},200);
+  });
+}
+
+/* ══════════════════════════════════════════
+   🌤️  DAY & NIGHT
+══════════════════════════════════════════ */
+function skyContent(c){
+  c.innerHTML=`<h2 class="section-title">🌤️ Day &amp; Night</h2>
+  <button class="speak-btn" onclick="speak('Have you ever wondered why we have day and night? It is because Earth is always spinning! Earth spins around like a top, making one full turn every 24 hours — that is one day! When your side of Earth faces the Sun, you get daytime — bright, warm, and full of light. When your side faces away from the Sun, it becomes night — dark, cool, and full of stars. So while you are sleeping at night, kids on the other side of the world are waking up for school! The sky changes colors too. In the morning, sunrise makes the sky pink and orange. At night, sunset does the same before the stars appear.')">🔊 Listen!</button>
+  <canvas id="dayNightCanvas" width="600" height="240" style="display:block;margin:10px auto"></canvas>
+  <p class="section-desc">Earth <b style="color:#FFD700">spins</b> every 24 hours! When your side faces the Sun ☀️ it is <b style="color:#FFD700">day</b>. When it faces away 🌑 it is <b style="color:#4ECDC4">night</b>!</p>
+  <div class="fun-fact">🌅 <span>Fun Fact:</span> While you sleep at night, kids on the other side of Earth are going to school! 🏫</div>`;
+  const cv=document.getElementById('dayNightCanvas'),ctx=cv.getContext('2d');
+  const dg=ctx.createLinearGradient(0,0,300,0);dg.addColorStop(0,'#87CEEB');dg.addColorStop(1,'#FFF176');
+  ctx.fillStyle=dg;ctx.fillRect(0,0,300,240);
+  const ng=ctx.createLinearGradient(300,0,600,0);ng.addColorStop(0,'#1a1a6e');ng.addColorStop(1,'#050520');
+  ctx.fillStyle=ng;ctx.fillRect(300,0,300,240);
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([10,6]);ctx.beginPath();ctx.moveTo(300,0);ctx.lineTo(300,240);ctx.stroke();ctx.setLineDash([]);
+  const sg=ctx.createRadialGradient(80,80,5,80,80,40);sg.addColorStop(0,'#fff');sg.addColorStop(.5,'#FFD700');sg.addColorStop(1,'rgba(255,165,0,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(80,80,40,0,Math.PI*2);ctx.fill();
+  ctx.font='28px serif';ctx.textAlign='center';ctx.fillText('😄',80,92);
+  ctx.fillStyle='rgba(255,255,255,.8)';[[180,50,30,20],[220,80,25,17],[160,100,20,14]].forEach(([x,y,w,h])=>{ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();});
+  for(let i=0;i<30;i++){const sx=310+Math.random()*280,sy=10+Math.random()*200;ctx.fillStyle=`rgba(255,255,255,${Math.random()*.8+.2})`;ctx.beginPath();ctx.arc(sx,sy,Math.random()*2+.5,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#fffde7';ctx.beginPath();ctx.arc(520,80,35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a1a6e';ctx.beginPath();ctx.arc(535,72,30,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a3a6e';ctx.font='bold 20px Comic Sans MS';ctx.textAlign='center';ctx.fillText('☀️ DAY',150,200);
+  ctx.fillStyle='#b0c4ff';ctx.fillText('🌙 NIGHT',450,200);
+  ctx.font='48px serif';ctx.fillText('🌍',300,135);
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='12px Comic Sans MS';ctx.fillText('Earth spinning! ↻',300,175);
+}
+
+/* ══════════════════════════════════════════
+   ☄️  COMETS
+══════════════════════════════════════════ */
+function cometsContent(c){
+  c.innerHTML=`<h2 class="section-title">☄️ Comets, Asteroids &amp; Meteors</h2>
+  <button class="speak-btn" onclick="speak('Space is full of amazing things besides planets and stars! Comets are giant balls of ice and dust that travel around the Sun. When they get close to the Sun, the heat makes them glow and grow a beautiful glowing tail! Asteroids are big chunks of rock floating in space. Most asteroids stay in a belt between Mars and Jupiter called the Asteroid Belt. Meteors are bits of rock that fall toward Earth. When they zoom through our sky, they glow and burn up, making a bright streak of light. We call them shooting stars! If you ever see one, make a wish!')">🔊 Listen!</button>
+  <canvas id="cometCanvas" width="620" height="260" style="display:block;margin:10px auto"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:10px 0">
+    <div class="info-card" style="width:160px" onclick="speak('Comets are giant balls of ice and dust. When they get close to the Sun, they grow a beautiful glowing tail!')"><div style="font-size:2.5em">☄️</div><b style="color:#FFD700">Comets</b><p style="font-size:.82em;color:#b0c4ff;margin-top:4px">Balls of ice and dust with glowing tails!</p></div>
+    <div class="info-card" style="width:160px" onclick="speak('Asteroids are big chunks of rock floating in space, mostly in the Asteroid Belt between Mars and Jupiter!')"><div style="font-size:2.5em">🪨</div><b style="color:#FF8C69">Asteroids</b><p style="font-size:.82em;color:#b0c4ff;margin-top:4px">Giant space rocks in the Asteroid Belt!</p></div>
+    <div class="info-card" style="width:160px" onclick="speak('Meteors burn up in our sky making a bright streak of light we call shooting stars! Make a wish!')"><div style="font-size:2.5em">🌠</div><b style="color:#4ECDC4">Shooting Stars</b><p style="font-size:.82em;color:#b0c4ff;margin-top:4px">Meteors burn up making a streak of light!</p></div>
+  </div>
+  <div class="fun-fact">🌠 <span>Fun Fact:</span> Halley's Comet visits Earth every 75 years — the next visit is 2061! Will you watch it? 🔭</div>`;
+  const cv=document.getElementById('cometCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#020212';ctx.fillRect(0,0,620,260);
+  for(let i=0;i<80;i++){const x=Math.random()*620,y=Math.random()*260,r=Math.random()*1.5;ctx.fillStyle=`rgba(255,255,255,${Math.random()*.6+.2})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  const cg=ctx.createLinearGradient(100,100,500,80);cg.addColorStop(0,'rgba(255,255,255,0)');cg.addColorStop(.7,'rgba(100,200,255,.5)');cg.addColorStop(1,'rgba(150,220,255,.9)');
+  ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(100,100);ctx.lineTo(480,65);ctx.lineTo(480,95);ctx.lineTo(100,130);ctx.fill();
+  ctx.fillStyle='#e0f7ff';ctx.beginPath();ctx.arc(490,80,22,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(490,80,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(200,240,255,.6)';ctx.beginPath();ctx.arc(490,80,35,0,Math.PI*2);ctx.fill();
+  ctx.font='13px Comic Sans MS';ctx.fillStyle='#a8edea';ctx.textAlign='center';ctx.fillText('☄️ Comet',490,130);
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(120,200);ctx.lineTo(280,160);ctx.stroke();
+  ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(120,200,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#FFD700';ctx.font='13px Comic Sans MS';ctx.textAlign='center';ctx.fillText('🌠 Shooting Star! Make a wish!',200,240);
+  ctx.fillStyle='#8d6e63';ctx.beginPath();ctx.ellipse(370,190,22,16,0.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6d4c41';ctx.beginPath();ctx.ellipse(375,185,10,8,.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#FF8C69';ctx.font='13px Comic Sans MS';ctx.textAlign='center';ctx.fillText('🪨 Asteroid',370,225);
+}
+
+/* ══════════════════════════════════════════
+   🌋  VOLCANO
+══════════════════════════════════════════ */
+function volcanoContent(c){
+  c.innerHTML=`<h2 class="section-title">🌋 Volcanoes!</h2>
+  <button class="speak-btn" onclick="speak('A volcano is like a giant opening in the Earth that lets super hot melted rock escape from deep underground! Deep inside our Earth, it is extremely hot — so hot that rock melts into a thick, gooey liquid called magma. Magma is lighter than solid rock, so it slowly floats upward through cracks in the Earth. When it finally bursts out of a volcano, we call it lava! Lava can be as hot as one thousand degrees! When lava cools down, it hardens into solid rock. Over thousands of years, layer upon layer of cooled lava stacks up to build a mountain — and that mountain is the volcano itself! This is how some islands, like Hawaii, were made! The ocean floor has volcanoes too, and when they grow tall enough, they poke out of the water and make brand new islands!')">🔊 Listen!</button>
+  <canvas id="volcCanvas" width="620" height="300" style="display:block;margin:10px auto"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0">
+    <div class="info-card" style="width:170px;background:rgba(255,80,0,.15);border:2px solid rgba(255,80,0,.3)" onclick="speak('Magma is super hot melted rock deep inside the Earth. It is so hot it glows! When magma comes out of a volcano, we call it lava.')"><div style="font-size:2.5em">🔥</div><b style="color:#FF6B35">Magma</b><p style="font-size:.82em;color:#ffcc99;margin-top:4px">Super hot melted rock INSIDE the Earth. When it comes out, it becomes lava!</p></div>
+    <div class="info-card" style="width:170px;background:rgba(255,50,0,.15);border:2px solid rgba(255,50,0,.3)" onclick="speak('A volcanic eruption is when pressure builds up underground and magma bursts out of the volcano with a big boom! It shoots out ash, gases, and glowing hot lava!')"><div style="font-size:2.5em">💥</div><b style="color:#FF4500">Eruption</b><p style="font-size:.82em;color:#ffcc99;margin-top:4px">Pressure builds and magma BURSTS out with ash, gas, and lava!</p></div>
+    <div class="info-card" style="width:170px;background:rgba(100,180,100,.15);border:2px solid rgba(100,180,100,.3)" onclick="speak('Volcanoes help make new land! When lava cools and hardens, it becomes solid rock. Layer after layer builds up over thousands of years to make islands and mountains. Hawaii was made this way!')"><div style="font-size:2.5em">🏝️</div><b style="color:#66bb6a">New Islands!</b><p style="font-size:.82em;color:#b0f0b0;margin-top:4px">Cooled lava builds up over time to make brand new islands and mountains!</p></div>
+  </div>
+  <div class="fun-fact">🌋 <span>Fun Fact:</span> The Hawaiian Islands were made by underwater volcanoes! Each island is a giant volcano that grew up from the ocean floor! 🌊</div>`;
+  const cv=document.getElementById('volcCanvas'),ctx=cv.getContext('2d');
+  const skyG=ctx.createLinearGradient(0,0,0,200);skyG.addColorStop(0,'#1a0500');skyG.addColorStop(1,'#6b1a00');
+  ctx.fillStyle=skyG;ctx.fillRect(0,0,620,220);
+  ctx.fillStyle='#3e2000';ctx.fillRect(0,220,620,80);
+  [['#3e2000',220,260],['#5a3000',260,280],['#7a2000',280,300]].forEach(([col,y1,y2])=>{ctx.fillStyle=col;ctx.fillRect(0,y1,620,y2-y1);});
+  const mg=ctx.createRadialGradient(310,295,5,310,285,60);mg.addColorStop(0,'#fff200');mg.addColorStop(.4,'#ff4500');mg.addColorStop(1,'rgba(180,30,0,.5)');
+  ctx.fillStyle=mg;ctx.beginPath();ctx.ellipse(310,290,80,35,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,200,.7)';ctx.font='11px Comic Sans MS';ctx.textAlign='center';ctx.fillText('🔥 Magma Chamber',310,295);
+  const vg=ctx.createLinearGradient(310,100,310,290);vg.addColorStop(0,'#ff6600');vg.addColorStop(1,'#ff0000');
+  ctx.fillStyle=vg;ctx.beginPath();ctx.moveTo(280,290);ctx.lineTo(270,220);ctx.lineTo(260,120);ctx.lineTo(360,120);ctx.lineTo(350,220);ctx.lineTo(340,290);ctx.closePath();ctx.fill();
+  const volG=ctx.createLinearGradient(310,30,310,220);volG.addColorStop(0,'#4a2000');volG.addColorStop(1,'#2a1000');
+  ctx.fillStyle=volG;ctx.beginPath();ctx.moveTo(100,220);ctx.lineTo(260,50);ctx.lineTo(310,30);ctx.lineTo(360,50);ctx.lineTo(520,220);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6b2000';ctx.beginPath();ctx.ellipse(310,50,55,18,0,0,Math.PI*2);ctx.fill();
+  [[310,45,0,-3],[290,60,-1.5,-2.5],[330,55,1.5,-2.8],[305,40,-.5,-4],[318,42,.8,-3.5]].forEach(([x,y,vx,vy],i)=>{
+    ctx.fillStyle=i%2===0?'#ff4500':'#ff8c00';ctx.beginPath();ctx.ellipse(x+vx*8,y+vy*8+i*4,7,9,.3,0,Math.PI*2);ctx.fill();
+  });
+  ctx.fillStyle='rgba(255,80,0,.7)';
+  ctx.beginPath();ctx.moveTo(260,50);ctx.bezierCurveTo(230,90,210,130,200,180);ctx.lineTo(230,180);ctx.bezierCurveTo(240,140,255,100,275,65);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(360,50);ctx.bezierCurveTo(390,90,410,130,420,180);ctx.lineTo(390,180);ctx.bezierCurveTo(380,140,365,100,345,65);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(100,80,70,.6)';
+  [[310,15,50,22],[280,22,35,18],[340,20,38,17],[310,5,30,14]].forEach(([x,y,w,h])=>{ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#FFD700';ctx.font='bold 12px Comic Sans MS';ctx.textAlign='left';
+  ctx.fillText('💨 Ash & Gas',365,15);ctx.fillText('🌋 Crater',370,55);
+  ctx.fillStyle='#ff9966';ctx.fillText('🔴 Lava Flow →',430,160);
+  ctx.fillStyle='rgba(255,255,200,.8)';ctx.fillText('↑ Vent (pipe)',365,120);
+}
+
+/* ══════════════════════════════════════════
+   🎯  QUIZ
+══════════════════════════════════════════ */
+const questions=[
+  {q:'Which planet is CLOSEST to the Sun?',opts:['Earth','Mercury','Venus','Mars'],ans:1},
+  {q:'How long does it take Earth to go around the Sun?',opts:['1 month','1 week','1 year','1 day'],ans:2},
+  {q:'What do we call the imaginary line around the middle of Earth?',opts:['North Pole','Equator','South Pole','Orbit'],ans:1},
+  {q:'Which is the BIGGEST planet?',opts:['Saturn','Earth','Jupiter','Neptune'],ans:2},
+  {q:'What causes the seasons?',opts:["Earth's tilt",'The Moon','The Sun moving','Rain'],ans:0},
+  {q:'How many planets are in our Solar System?',opts:['6','7','8','9'],ans:2},
+  {q:'Which planet has beautiful rings?',opts:['Mars','Uranus','Jupiter','Saturn'],ans:3},
+  {q:'What is a shooting star really?',opts:['A falling star','A meteor','A comet','A planet'],ans:1},
+  {q:'What is the hot melted rock inside a volcano called?',opts:['Lava','Magma','Mud','Sand'],ans:1},
+  {q:'How much of the air we breathe is oxygen?',opts:['78%','50%','21%','5%'],ans:2},
+];
+let qi=0,score=0;
+
+function quizContent(c){
+  qi=0;score=0;
+  c.innerHTML=`<h2 class="section-title">🎯 Fun Quiz!</h2><div id="quizBox" style="max-width:560px;margin:0 auto;width:90%"></div>`;
+  renderQ();
+}
+
+function renderQ(){
+  const qb=document.getElementById('quizBox');
+  if(!qb)return;
+  if(qi>=questions.length){
+    const pct=Math.round(score/questions.length*100);
+    const emoji=pct>=80?'🏆':pct>=50?'⭐':'💪';
+    const msg=pct>=80?'Amazing! You are a space superstar!':pct>=50?'Great job! Keep learning!':'Keep practicing, you can do it!';
+    qb.innerHTML=`<div style="text-align:center;padding:30px"><div style="font-size:4em">${emoji}</div>
+      <h3 style="color:#FFD700;font-size:1.8em;margin:10px 0">You got ${score} out of ${questions.length}!</h3>
+      <p style="color:#b0c4ff;font-size:1.1em">${msg}</p>
+      <button class="speak-btn" onclick="qi=0;score=0;renderQ()" style="margin-top:20px">🔄 Play Again!</button></div>`;
+    speak('Quiz done! You got '+score+' out of '+questions.length+'! '+msg);
+    return;
+  }
+  const q=questions[qi];
+  qb.innerHTML=`<div style="background:rgba(255,255,255,.08);border-radius:20px;padding:24px;margin:10px 0">
+    <div style="color:#b0c4ff;font-size:.95em;margin-bottom:6px">Question ${qi+1} of ${questions.length}</div>
+    <div style="background:rgba(255,215,0,.15);border-radius:10px;height:8px;margin-bottom:16px">
+      <div style="background:#FFD700;height:8px;border-radius:10px;width:${(qi/questions.length)*100}%"></div>
+    </div>
+    <h3 style="font-size:1.3em;color:#fff;margin-bottom:18px">${q.q}</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="opts"></div>
+    <div id="qFeedback" style="margin-top:14px;font-size:1.1em;text-align:center;min-height:30px"></div>
+  </div>`;
+  const od=document.getElementById('opts');
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.style.cssText='background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:14px;font-family:inherit;color:#fff;font-size:1em;cursor:pointer;transition:all .2s;font-weight:bold';
+    btn.textContent=opt;
+    btn.onmouseover=()=>btn.style.background='rgba(255,255,255,.2)';
+    btn.onmouseout=()=>btn.style.background='rgba(255,255,255,.1)';
+    btn.onclick=()=>{
+      const correct=i===q.ans;
+      if(correct)score++;
+      od.querySelectorAll('button').forEach((b,bi)=>{
+        b.disabled=true;b.style.cursor='default';
+        if(bi===q.ans)b.style.background='rgba(76,175,80,.6)';
+        else if(bi===i&&!correct)b.style.background='rgba(244,67,54,.5)';
+      });
+      const fb=document.getElementById('qFeedback');
+      fb.textContent=correct?'✅ Correct! Great job! 🌟':'❌ Oops! The answer is: '+q.opts[q.ans];
+      fb.style.color=correct?'#4caf50':'#ef5350';
+      const msg=correct
+        ?'Correct! '+q.opts[q.ans]+' is right! Well done!'
+        :'Oops! The correct answer is '+q.opts[q.ans]+'. You will get the next one!';
+      // wait for speech to fully finish before advancing
+      speak(msg,()=>{ qi++; setTimeout(renderQ,400); });
+    };
+    od.appendChild(btn);
+  });
+  speak('Question '+(qi+1)+'. '+q.q);
+}
+</script>
+</body>
+</html>
